@@ -1,0 +1,548 @@
+{
+  "titulo": "Funcionarios API - Referencia Rápida",
+  "version": "0.0.1-SNAPSHOT",
+  "baseUrl": "http://localhost:8080",
+  "autenticacion": {
+    "tipo": "JWT Bearer Token",
+    "expiracion": "24 horas",
+    "algoritmo": "HS256",
+    "claveSecreta": "mi_clave_secreta_super_segura_para_jwt_2026_demo_proyecto",
+    "formato": "Authorization: Bearer <token>",
+    "claims": [
+      "sub (correoInstitucional)",
+      "id (funcionario ID)",
+      "role (ADMIN o USER)",
+      "iat (issued at)",
+      "exp (expiration)"
+    ]
+  },
+  "endpoints": [
+    {
+      "id": 1,
+      "nombre": "POST Login",
+      "ruta": "/auth/login",
+      "metodo": "POST",
+      "autenticacionRequerida": false,
+      "descripcion": "Autentica un funcionario secretaria y devuelve JWT",
+      "controlador": "AuthController",
+      "servicio": "AuthService",
+      "requestBody": {
+        "correoInstitucional": "admin@institucion.edu.co",
+        "password": "password123"
+      },
+      "responseExitoso": {
+        "codigoHttp": 200,
+        "cuerpo": {
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "mensaje": "Bienvenido al sistema"
+        }
+      },
+      "errores": [
+        {
+          "caso": "Correo no existe",
+          "respuesta": "RuntimeException: Credenciales inválidas"
+        },
+        {
+          "caso": "Password incorrecto",
+          "respuesta": "RuntimeException: Credenciales inválidas"
+        },
+        {
+          "caso": "No es funcionario secretaria",
+          "respuesta": "RuntimeException: Usuario no autorizado"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "nombre": "GET Listar funcionarios",
+      "ruta": "/api/funcionarios",
+      "metodo": "GET",
+      "autenticacionRequerida": true,
+      "descripcion": "Obtiene lista completa de todos los funcionarios",
+      "controlador": "FuncionarioController",
+      "servicio": "FuncionarioService",
+      "parametros": [],
+      "requestBody": null,
+      "responseExitoso": {
+        "codigoHttp": 200,
+        "cuerpo": "List<Funcionario>"
+      }
+    },
+    {
+      "id": 3,
+      "nombre": "GET Buscar por ID",
+      "ruta": "/api/funcionarios/{id}",
+      "metodo": "GET",
+      "autenticacionRequerida": true,
+      "descripcion": "Obtiene un funcionario por su ID",
+      "controlador": "FuncionarioController",
+      "servicio": "FuncionarioService",
+      "parametros": [
+        {
+          "nombre": "id",
+          "tipo": "Long",
+          "ubicacion": "Path",
+          "ejemplo": "1"
+        }
+      ],
+      "requestBody": null,
+      "responseExitoso": {
+        "codigoHttp": 200,
+        "cuerpo": "Funcionario"
+      },
+      "errores": [
+        {
+          "codigoHttp": 404,
+          "caso": "ID no existe",
+          "respuesta": "(sin cuerpo)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "nombre": "GET Buscar por documento",
+      "ruta": "/api/funcionarios/documento/{documento}",
+      "metodo": "GET",
+      "autenticacionRequerida": true,
+      "descripcion": "Obtiene un funcionario por su número de documento",
+      "controlador": "FuncionarioController",
+      "servicio": "FuncionarioService",
+      "parametros": [
+        {
+          "nombre": "documento",
+          "tipo": "String",
+          "ubicacion": "Path",
+          "ejemplo": "1234567890"
+        }
+      ],
+      "requestBody": null,
+      "responseExitoso": {
+        "codigoHttp": 200,
+        "cuerpo": "Funcionario"
+      },
+      "errores": [
+        {
+          "codigoHttp": 404,
+          "caso": "Documento no encontrado",
+          "respuesta": "(sin cuerpo)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "nombre": "POST Crear funcionario",
+      "ruta": "/api/funcionarios",
+      "metodo": "POST",
+      "autenticacionRequerida": false,
+      "descripcion": "Crea un nuevo funcionario en el sistema",
+      "controlador": "FuncionarioController",
+      "servicio": "FuncionarioService",
+      "requestBody": {
+        "primerNombre": "Juan",
+        "segundoNombre": "Carlos",
+        "primerApellido": "Pérez",
+        "segundoApellido": "García",
+        "correoInstitucional": "juan.perez@institucion.edu.co",
+        "correoPersonal": "juan.perez@gmail.com",
+        "numeroCelular": "+57 312 1234567",
+        "documento": "1234567890",
+        "tipoDocumento": "CC",
+        "password": "password123",
+        "isFuncionarioSecretaria": true
+      },
+      "validaciones": {
+        "primerNombre": {
+          "tipo": "String",
+          "obligatorio": true,
+          "minimo": 2,
+          "maximo": 50,
+          "validacion": "NotBlank, Size"
+        },
+        "segundoNombre": {
+          "tipo": "String",
+          "obligatorio": false
+        },
+        "primerApellido": {
+          "tipo": "String",
+          "obligatorio": true,
+          "minimo": 2,
+          "maximo": 50,
+          "validacion": "NotBlank, Size"
+        },
+        "segundoApellido": {
+          "tipo": "String",
+          "obligatorio": false
+        },
+        "correoInstitucional": {
+          "tipo": "String",
+          "obligatorio": true,
+          "validacion": "Email, NotBlank, Unique",
+          "restriccion": "ÚNICO EN BD"
+        },
+        "correoPersonal": {
+          "tipo": "String",
+          "obligatorio": false,
+          "validacion": "Email"
+        },
+        "numeroCelular": {
+          "tipo": "String",
+          "obligatorio": true
+        },
+        "documento": {
+          "tipo": "String",
+          "obligatorio": true,
+          "validacion": "Unique",
+          "restriccion": "ÚNICO EN BD"
+        },
+        "tipoDocumento": {
+          "tipo": "String",
+          "obligatorio": true,
+          "ejemplos": ["CC", "TI", "CE", "PP"]
+        },
+        "password": {
+          "tipo": "String",
+          "obligatorio": true,
+          "encriptacion": "BCrypt"
+        },
+        "isFuncionarioSecretaria": {
+          "tipo": "Boolean",
+          "obligatorio": false,
+          "default": false,
+          "nota": "Determina acceso al login y rol ADMIN"
+        }
+      },
+      "responseExitoso": {
+        "codigoHttp": 201,
+        "cuerpo": "Funcionario (con ID asignado)"
+      },
+      "errores": [
+        {
+          "codigoHttp": 400,
+          "caso": "Validación fallida",
+          "ejemplos": [
+            "El primer nombre es obligatorio",
+            "Correo institucional inválido",
+            "El documento es obligatorio"
+          ]
+        },
+        {
+          "codigoHttp": 500,
+          "caso": "Documento duplicado",
+          "respuesta": "Ya existe un funcionario con el documento: X"
+        },
+        {
+          "codigoHttp": 500,
+          "caso": "Correo duplicado",
+          "respuesta": "El correo institucional ya está registrado"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "nombre": "PUT Actualizar funcionario",
+      "ruta": "/api/funcionarios/{id}",
+      "metodo": "PUT",
+      "autenticacionRequerida": true,
+      "descripcion": "Actualiza datos de un funcionario existente",
+      "controlador": "FuncionarioController",
+      "servicio": "FuncionarioService",
+      "parametros": [
+        {
+          "nombre": "id",
+          "tipo": "Long",
+          "ubicacion": "Path",
+          "ejemplo": "1"
+        }
+      ],
+      "requestBody": {
+        "primerNombre": "Juan Carlos",
+        "segundoNombre": "Miguel",
+        "primerApellido": "Rodríguez",
+        "segundoApellido": "López",
+        "correoInstitucional": "juancarlos.rodriguez@institucion.edu.co",
+        "correoPersonal": "juancarlos@gmail.com",
+        "numeroCelular": "+57 312 9876543",
+        "documento": "1234567890",
+        "tipoDocumento": "CC",
+        "password": "newpassword456"
+      },
+      "notaEspecial": "Solo se actualizan los campos no-null. Si password es null o vacío, no se modifica. Si se proporciona, se encripta con BCrypt.",
+      "responseExitoso": {
+        "codigoHttp": 200,
+        "cuerpo": "Funcionario (actualizado)"
+      },
+      "errores": [
+        {
+          "codigoHttp": 404,
+          "caso": "ID no existe",
+          "respuesta": "(sin cuerpo)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "nombre": "DELETE Eliminar funcionario",
+      "ruta": "/api/funcionarios/{id}",
+      "metodo": "DELETE",
+      "autenticacionRequerida": true,
+      "descripcion": "Elimina un funcionario del sistema",
+      "controlador": "FuncionarioController",
+      "servicio": "FuncionarioService",
+      "parametros": [
+        {
+          "nombre": "id",
+          "tipo": "Long",
+          "ubicacion": "Path",
+          "ejemplo": "1"
+        }
+      ],
+      "requestBody": null,
+      "responseExitoso": {
+        "codigoHttp": 204,
+        "cuerpo": "(sin cuerpo)"
+      },
+      "errores": [
+        {
+          "codigoHttp": 500,
+          "caso": "ID no existe",
+          "respuesta": "Funcionario no encontrado con id X"
+        }
+      ]
+    }
+  ],
+  "matrizSeguridad": [
+    {
+      "endpoint": "/auth/login",
+      "metodo": "POST",
+      "autenticacion": "No",
+      "restriccion": "Solo funcionarios secretarias",
+      "rol": "-"
+    },
+    {
+      "endpoint": "/api/funcionarios",
+      "metodo": "POST",
+      "autenticacion": "No",
+      "restriccion": "-",
+      "rol": "-"
+    },
+    {
+      "endpoint": "/api/funcionarios",
+      "metodo": "GET",
+      "autenticacion": "Sí (JWT)",
+      "restriccion": "-",
+      "rol": "USER/ADMIN"
+    },
+    {
+      "endpoint": "/api/funcionarios/{id}",
+      "metodo": "GET",
+      "autenticacion": "Sí (JWT)",
+      "restriccion": "-",
+      "rol": "USER/ADMIN"
+    },
+    {
+      "endpoint": "/api/funcionarios/documento/{documento}",
+      "metodo": "GET",
+      "autenticacion": "Sí (JWT)",
+      "restriccion": "-",
+      "rol": "USER/ADMIN"
+    },
+    {
+      "endpoint": "/api/funcionarios/{id}",
+      "metodo": "PUT",
+      "autenticacion": "Sí (JWT)",
+      "restriccion": "-",
+      "rol": "USER/ADMIN"
+    },
+    {
+      "endpoint": "/api/funcionarios/{id}",
+      "metodo": "DELETE",
+      "autenticacion": "Sí (JWT)",
+      "restriccion": "-",
+      "rol": "USER/ADMIN"
+    }
+  ],
+  "modelo": {
+    "Funcionario": {
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "Long",
+          "jpa": "PrimaryKey, AutoIncrement",
+          "obligatorio": false,
+          "nota": "Auto-generado"
+        },
+        {
+          "nombre": "primerNombre",
+          "tipo": "String",
+          "jpa": "NotBlank",
+          "obligatorio": true,
+          "bd": "NOT NULL"
+        },
+        {
+          "nombre": "segundoNombre",
+          "tipo": "String",
+          "jpa": "-",
+          "obligatorio": false
+        },
+        {
+          "nombre": "primerApellido",
+          "tipo": "String",
+          "jpa": "NotBlank",
+          "obligatorio": true,
+          "bd": "NOT NULL"
+        },
+        {
+          "nombre": "segundoApellido",
+          "tipo": "String",
+          "jpa": "-",
+          "obligatorio": false
+        },
+        {
+          "nombre": "correoInstitucional",
+          "tipo": "String",
+          "jpa": "Email, NotBlank",
+          "obligatorio": true,
+          "bd": "UNIQUE NOT NULL"
+        },
+        {
+          "nombre": "correoPersonal",
+          "tipo": "String",
+          "jpa": "Email",
+          "obligatorio": false
+        },
+        {
+          "nombre": "numeroCelular",
+          "tipo": "String",
+          "jpa": "NotBlank",
+          "obligatorio": true,
+          "bd": "NOT NULL"
+        },
+        {
+          "nombre": "documento",
+          "tipo": "String",
+          "jpa": "NotBlank, Unique",
+          "obligatorio": true,
+          "bd": "UNIQUE NOT NULL"
+        },
+        {
+          "nombre": "tipoDocumento",
+          "tipo": "String",
+          "jpa": "NotBlank",
+          "obligatorio": true,
+          "bd": "NOT NULL"
+        },
+        {
+          "nombre": "password",
+          "tipo": "String",
+          "jpa": "JsonIgnore",
+          "obligatorio": true,
+          "nota": "No se devuelve en JSON"
+        },
+        {
+          "nombre": "isFuncionarioSecretaria",
+          "tipo": "Boolean",
+          "jpa": "-",
+          "obligatorio": false,
+          "default": false,
+          "nota": "Define rol y acceso login"
+        }
+      ]
+    }
+  },
+  "variablesAmbiente": {
+    "Local": {
+      "base_url": "http://localhost:8080",
+      "token": "[Token JWT obtenido del login]"
+    }
+  },
+  "ejemplosFlujo": {
+    "paso1": {
+      "nombre": "Crear funcionario secretaria",
+      "metodo": "POST",
+      "url": "{{base_url}}/api/funcionarios",
+      "body": {
+        "primerNombre": "Admin",
+        "primerApellido": "Sistema",
+        "correoInstitucional": "admin@institucion.edu.co",
+        "numeroCelular": "+57 312 1111111",
+        "documento": "1087654321",
+        "tipoDocumento": "CC",
+        "password": "password123",
+        "isFuncionarioSecretaria": true
+      }
+    },
+    "paso2": {
+      "nombre": "Login",
+      "metodo": "POST",
+      "url": "{{base_url}}/auth/login",
+      "body": {
+        "correoInstitucional": "admin@institucion.edu.co",
+        "password": "password123"
+      },
+      "respuesta": {
+        "token": "eyJ...",
+        "mensaje": "Bienvenido al sistema"
+      },
+      "acciones": "Copiar token y pegarlo en variable de ambiente 'token'"
+    },
+    "paso3": {
+      "nombre": "Usar endpoints protegidos",
+      "operaciones": [
+        {
+          "GET": "{{base_url}}/api/funcionarios - Listar todos"
+        },
+        {
+          "GET": "{{base_url}}/api/funcionarios/1 - Buscar por ID"
+        },
+        {
+          "GET": "{{base_url}}/api/funcionarios/documento/1087654321 - Buscar por documento"
+        },
+        {
+          "PUT": "{{base_url}}/api/funcionarios/1 - Actualizar"
+        },
+        {
+          "DELETE": "{{base_url}}/api/funcionarios/1 - Eliminar"
+        }
+      ],
+      "headerRequerido": "Authorization: Bearer {{token}}"
+    }
+  },
+  "propiedadesConfiguracion": {
+    "archivo": "application.properties",
+    "propiedades": {
+      "spring.application.name": "funcionarios-api",
+      "spring.datasource.url": "jdbc:mysql://localhost:3306/funcionarios_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC",
+      "spring.datasource.username": "root",
+      "spring.datasource.password": "root",
+      "spring.datasource.driver-class-name": "com.mysql.cj.jdbc.Driver",
+      "spring.jpa.hibernate.ddl-auto": "update",
+      "spring.jpa.show-sql": "true",
+      "spring.graphql.graphiql.enabled": "true",
+      "spring.graphql.graphiql.path": "/graphiql"
+    }
+  },
+  "dependenciasKey": [
+    "Spring Boot Starter Web",
+    "Spring Security",
+    "Spring Data JPA",
+    "JWT (JJWT 0.11.5)",
+    "BCrypt PasswordEncoder",
+    "Swagger/OpenAPI",
+    "MySQL Connector",
+    "Lombok",
+    "Jakarta Validation",
+    "Spring GraphQL"
+  ],
+  "notasImportantes": [
+    "Token expira en 24 horas - después debe hacer login nuevamente",
+    "El campo password es ignorado en respuestas JSON",
+    "Documento es único - no puede crear dos funcionarios con mismo documento",
+    "Correo institucional es único - no puede usar dos veces",
+    "Solo funcionarios con isFuncionarioSecretaria=true pueden hacer login",
+    "CORS está habilitado",
+    "Base de datos por defecto: MySQL localhost:3306/funcionarios_db",
+    "GraphQL disponible en /graphql y /graphiql",
+    "Documentación Swagger disponible en /swagger-ui.html"
+  ]
+}
+

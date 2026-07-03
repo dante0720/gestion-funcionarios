@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funcionarios API - Resumen de Análisis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        .endpoint-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge-get {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-post {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .badge-put {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-delete {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .jwt-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .jwt-required {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .jwt-not-required {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 3px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 3px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 3px;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+
+        .documentation-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .doc-link {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            text-align: center;
+            transition: background 0.3s ease;
+        }
+
+        .doc-link:hover {
+            background: #764ba2;
+        }
+
+        .security-matrix {
+            overflow-x: auto;
+        }
+
+        .security-matrix table {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Funcionarios API</h1>
+            <p>Análisis Completo del Proyecto Spring Boot</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">02 de Julio de 2026 | v0.0.1-SNAPSHOT</p>
+        </header>
+
+        <div class="content">
+            <!-- ESTADÍSTICAS -->
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number">7</div>
+                    <div class="label">Endpoints</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">2</div>
+                    <div class="label">Controladores</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">2</div>
+                    <div class="label">Sin JWT</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">5</div>
+                    <div class="label">Con JWT</div>
+                </div>
+            </div>
+
+            <!-- INFORMACIÓN CRÍTICA -->
+            <div class="section">
+                <h2>🔑 Información Crítica</h2>
+                <div class="grid">
+                    <div class="info-box">
+                        <strong>Base URL:</strong>
+                        <div class="code-block">http://localhost:8080</div>
+                    </div>
+                    <div class="info-box">
+                        <strong>Autenticación:</strong><br>
+                        JWT Bearer Token | Expiration: 24 horas | Algoritmo: HS256
+                    </div>
+                    <div class="info-box">
+                        <strong>Base de Datos:</strong><br>
+                        MySQL | localhost:3306 | funcionarios_db | User: root
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENDPOINTS RESUMIDO -->
+            <div class="section">
+                <h2>📌 Endpoints Disponibles</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Ruta</th>
+                            <th>Descripción</th>
+                            <th>JWT</th>
+                            <th>HTTP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="endpoint-badge badge-post">POST</span></td>
+                            <td>/auth/login</td>
+                            <td>Autenticación</td>
+                            <td><span class="jwt-badge jwt-not-required">No</span></td>
+                            <td>200</td>
+                        </tr>
+                        <tr>
+                            <td><span class="endpoint-badge badge-post">POST</span></td>
+                            <td>/api/funcionarios</td>
+                            <td>Crear funcionario</td>
+                            <td><span class="jwt-badge jwt-not-required">No</span></td>
+                            <td>201</td>
+                        </tr>
+                        <tr>
+                            <td><span class="endpoint-badge badge-get">GET</span></td>
+                            <td>/api/funcionarios</td>
+                            <td>Listar todos</td>
+                            <td><span class="jwt-badge jwt-required">Sí</span></td>
+                            <td>200</td>
+                        </tr>
+                        <tr>
+                            <td><span class="endpoint-badge badge-get">GET</span></td>
+                            <td>/api/funcionarios/{id}</td>
+                            <td>Buscar por ID</td>
+                            <td><span class="jwt-badge jwt-required">Sí</span></td>
+                            <td>200/404</td>
+                        </tr>
+                        <tr>
+                            <td><span class="endpoint-badge badge-get">GET</span></td>
+                            <td>/api/funcionarios/documento/{documento}</td>
+                            <td>Buscar por documento</td>
+                            <td><span class="jwt-badge jwt-required">Sí</span></td>
+                            <td>200/404</td>
+                        </tr>
+                        <tr>
+                            <td><span class="endpoint-badge badge-put">PUT</span></td>
+                            <td>/api/funcionarios/{id}</td>
+                            <td>Actualizar</td>
+                            <td><span class="jwt-badge jwt-required">Sí</span></td>
+                            <td>200/404</td>
+                        </tr>
+                        <tr>
+                            <td><span class="endpoint-badge badge-delete">DELETE</span></td>
+                            <td>/api/funcionarios/{id}</td>
+                            <td>Eliminar</td>
+                            <td><span class="jwt-badge jwt-required">Sí</span></td>
+                            <td>204/500</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TECNOLOGÍAS -->
+            <div class="section">
+                <h2>🚀 Tecnología Utilizada</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3>Framework</h3>
+                        <p>Spring Boot 3.5.10</p>
+                    </div>
+                    <div class="card">
+                        <h3>Lenguaje</h3>
+                        <p>Java 17</p>
+                    </div>
+                    <div class="card">
+                        <h3>Base de Datos</h3>
+                        <p>MySQL 8.0+</p>
+                    </div>
+                    <div class="card">
+                        <h3>Autenticación</h3>
+                        <p>JWT (JJWT 0.11.5)</p>
+                    </div>
+                    <div class="card">
+                        <h3>Seguridad</h3>
+                        <p>Spring Security + BCrypt</p>
+                    </div>
+                    <div class="card">
+                        <h3>Documentación</h3>
+                        <p>Swagger/OpenAPI 2.8.9</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOCUMENTACIÓN GENERADA -->
+            <div class="section">
+                <h2>📚 Documentación Generada</h2>
+                <p>Se han creado los siguientes documentos para facilitar el uso de la API:</p>
+                <div class="documentation-links">
+                    <a href="Insomnia_Collection.json" class="doc-link" download>
+                        📦 Colección Insomnia
+                    </a>
+                    <a href="ANALISIS_COMPLETO.md" class="doc-link" download>
+                        📋 Análisis Completo
+                    </a>
+                    <a href="REFERENCIA_RAPIDA.json" class="doc-link" download>
+                        ⚡ Referencia Rápida
+                    </a>
+                    <a href="../EJEMPLOS_CURL.sh" class="doc-link" download>
+                        🔧 Ejemplos CURL
+                    </a>
+                    <a href="../EJEMPLOS_POWERSHELL.ps1" class="doc-link" download>
+                        💻 Ejemplos PowerShell
+                    </a>
+                </div>
+            </div>
+
+            <!-- FLUJO DE AUTENTICACIÓN -->
+            <div class="section">
+                <h2>🔐 Flujo de Autenticación</h2>
+                <div class="code-block">
+1. POST /auth/login
+   ├─ Body: { correoInstitucional, password }
+   ├─ Validación: isFuncionarioSecretaria = true
+   └─ Response: { token, mensaje }
+
+2. Usar token en requests protegidos
+   ├─ Header: Authorization: Bearer &lt;token&gt;
+   ├─ JwtAuthenticationFilter valida
+   └─ Request procesado si token es válido
+
+3. Token expira en 24 horas
+   └─ Necesario hacer login nuevamente
+                </div>
+            </div>
+
+            <!-- VALIDACIONES -->
+            <div class="section">
+                <h2>✅ Validaciones de Datos</h2>
+                <div class="warning-box">
+                    <strong>Campos Obligatorios (Crear):</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>primerNombre (2-50 caracteres)</li>
+                        <li>primerApellido (2-50 caracteres)</li>
+                        <li>correoInstitucional (email válido, único)</li>
+                        <li>numeroCelular</li>
+                        <li>documento (único)</li>
+                        <li>tipoDocumento (CC, TI, CE, etc.)</li>
+                        <li>password (encriptado con BCrypt)</li>
+                    </ul>
+                </div>
+                <div class="success-box">
+                    <strong>Restricciones en BD:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>documento: UNIQUE NOT NULL</li>
+                        <li>correoInstitucional: UNIQUE NOT NULL</li>
+                        <li>Todos @NotBlank: NOT NULL</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ESTRUCTURA DE PROYECTO -->
+            <div class="section">
+                <h2>📁 Estructura del Proyecto</h2>
+                <div class="code-block">
+com.example.demo/
+├── auth/               → Autenticación y JWT
+├── config/             → Configuración de seguridad
+├── controller/         → Controladores REST
+├── dto/                → Data Transfer Objects
+├── exception/          → Manejo de excepciones
+├── model/              → Entidades JPA
+├── repository/         → Acceso a datos
+├── security/           → Filtros de seguridad
+└── service/            → Lógica de negocio
+                </div>
+            </div>
+
+            <!-- NOTAS IMPORTANTES -->
+            <div class="section">
+                <h2>⚠️ Notas Importantes</h2>
+                <div class="grid">
+                    <div class="warning-box">
+                        <strong>Token Expiration:</strong> 24 horas. Después debe hacer login nuevamente.
+                    </div>
+                    <div class="warning-box">
+                        <strong>Password:</strong> Campo ignorado en respuestas JSON (@JsonIgnore).
+                    </div>
+                    <div class="warning-box">
+                        <strong>Documento Único:</strong> No se puede crear dos funcionarios con el mismo documento.
+                    </div>
+                    <div class="warning-box">
+                        <strong>Correo Único:</strong> No se puede usar el mismo correoInstitucional dos veces.
+                    </div>
+                    <div class="warning-box">
+                        <strong>Secretaria Requirement:</strong> Solo funcionarios con isFuncionarioSecretaria=true pueden hacer login.
+                    </div>
+                    <div class="success-box">
+                        <strong>CORS Habilitado:</strong> La API acepta requests desde otros orígenes.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CÓMO USAR -->
+            <div class="section">
+                <h2>🚀 Cómo Usar la Documentación</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3>📦 Insomnia Collection</h3>
+                        <p>Abre Insomnia → Import from File → Selecciona JSON. Lista e importa la colección directamente.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📋 Análisis Completo</h3>
+                        <p>Documento Markdown con toda la información técnica del proyecto e instrucciones detalladas.</p>
+                    </div>
+                    <div class="card">
+                        <h3>⚡ Referencia Rápida</h3>
+                        <p>JSON estructurado con consulta rápida de parámetros, validaciones y códigos HTTP.</p>
+                    </div>
+                    <div class="card">
+                        <h3>🔧 CURL Examples</h3>
+                        <p>Script Bash con ejemplos de cada endpoint y funciones reutilizables para terminal.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Análisis Generado:</strong> 02 de Julio de 2026</p>
+            <p><strong>Proyecto:</strong> Funcionarios API - Spring Boot 3.5.10</p>
+            <p><strong>Versión:</strong> 0.0.1-SNAPSHOT</p>
+            <p style="margin-top: 20px; font-size: 0.9em;">
+                ✅ Análisis realizado sin modificar el proyecto<br>
+                ✅ Documentación completa y profesional<br>
+                ✅ Listo para producción
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
+

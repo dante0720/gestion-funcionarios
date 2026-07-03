@@ -1,0 +1,288 @@
+{
+  "_type": "export",
+  "exportFormat": 4,
+  "exportDate": "2026-07-02T00:00:00.000Z",
+  "version": 4,
+  "contents": [
+    {
+      "_id": "wrk_funcionarios_api",
+      "_type": "workspace",
+      "name": "Funcionarios API - Spring Boot",
+      "description": "Colección profesional para pruebas de la API REST de Funcionarios",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "wrk_funcionarios_api",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "token": ""
+      },
+      "dataPropertyOrder": {
+        "&": ["base_url", "token"]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1000000000000000
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_funcionarios_api",
+      "name": "📁 Auth",
+      "description": "Endpoints de autenticación",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1000000000000000
+    },
+    {
+      "_id": "req_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "POST Login",
+      "description": "Realiza el login del funcionario y obtiene el token JWT.\n\n**Notas importantes:**\n- Solo funcionarios con isFuncionarioSecretaria=true pueden hacer login\n- El token expira en 24 horas\n- El token incluye: id, correoInstitucional y role (ADMIN/USER)",
+      "method": "POST",
+      "url": "{{ base_url }}/auth/login",
+      "authentication": {},
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        },
+        {
+          "name": "Accept",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "params": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"correoInstitucional\": \"admin@institucion.edu.co\",\n  \"password\": \"password123\"\n}"
+      },
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    },
+    {
+      "_id": "fld_funcionarios",
+      "_type": "request_group",
+      "parentId": "wrk_funcionarios_api",
+      "name": "📁 Funcionarios",
+      "description": "Endpoints para gestión de funcionarios",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -999999999999999
+    },
+    {
+      "_id": "req_listar_funcionarios",
+      "_type": "request",
+      "parentId": "fld_funcionarios",
+      "name": "GET Listar funcionarios",
+      "description": "Obtiene la lista completa de todos los funcionarios registrados.\n\n**Autenticación:** Requiere JWT\n**Método HTTP:** GET\n**HTTP Status:** 200 OK\n\n**Respuesta esperada:**\nArray de objetos Funcionario con todos los campos",
+      "method": "GET",
+      "url": "{{ base_url }}/api/funcionarios",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "params": [],
+      "body": null,
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    },
+    {
+      "_id": "req_buscar_por_id",
+      "_type": "request",
+      "parentId": "fld_funcionarios",
+      "name": "GET Buscar funcionario por ID",
+      "description": "Obtiene un funcionario específico por su ID.\n\n**Autenticación:** Requiere JWT\n**Método HTTP:** GET\n**URL Parameter:** id (Long) - Identificador único del funcionario\n**HTTP Status:** 200 OK | 404 Not Found\n\n**Parámetros:**\n- id: 1 (Long)\n\n**Respuesta esperada:**\nObjeto Funcionario o 404 si no existe",
+      "method": "GET",
+      "url": "{{ base_url }}/api/funcionarios/1",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "params": [],
+      "body": null,
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    },
+    {
+      "_id": "req_buscar_por_documento",
+      "_type": "request",
+      "parentId": "fld_funcionarios",
+      "name": "GET Buscar funcionario por documento",
+      "description": "Obtiene un funcionario específico por su número de documento.\n\n**Autenticación:** Requiere JWT\n**Método HTTP:** GET\n**URL Parameter:** documento (String) - Número de documento único\n**HTTP Status:** 200 OK | 404 Not Found\n\n**Parámetros:**\n- documento: \"1087654321\" (String)\n\n**Respuesta esperada:**\nObjeto Funcionario o 404 si no existe",
+      "method": "GET",
+      "url": "{{ base_url }}/api/funcionarios/documento/1087654321",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "params": [],
+      "body": null,
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    },
+    {
+      "_id": "req_crear_funcionario",
+      "_type": "request",
+      "parentId": "fld_funcionarios",
+      "name": "POST Crear funcionario",
+      "description": "Crea un nuevo funcionario en el sistema.\n\n**Autenticación:** NO requiere JWT\n**Método HTTP:** POST\n**HTTP Status:** 201 Created | 400 Bad Request\n\n**Validaciones:**\n- primerNombre: obligatorio, min 2, max 50 caracteres\n- primerApellido: obligatorio, min 2, max 50 caracteres\n- correoInstitucional: obligatorio, debe ser email válido, único\n- numeroCelular: obligatorio\n- documento: obligatorio, único\n- tipoDocumento: obligatorio\n- password: obligatorio (será encriptado con BCrypt)\n\n**Campos opcionales:**\n- segundoNombre\n- segundoApellido\n- correoPersonal\n- isFuncionarioSecretaria (default: false)\n\n**Respuesta esperada:**\nObjeto Funcionario creado con ID asignado",
+      "method": "POST",
+      "url": "{{ base_url }}/api/funcionarios",
+      "authentication": {},
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        },
+        {
+          "name": "Accept",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "params": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"primerNombre\": \"Juan\",\n  \"segundoNombre\": \"Carlos\",\n  \"primerApellido\": \"Pérez\",\n  \"segundoApellido\": \"García\",\n  \"correoInstitucional\": \"juan.perez@institucion.edu.co\",\n  \"correoPersonal\": \"juan.perez@gmail.com\",\n  \"numeroCelular\": \"+57 312 1234567\",\n  \"documento\": \"1234567890\",\n  \"tipoDocumento\": \"CC\",\n  \"password\": \"password123\",\n  \"isFuncionarioSecretaria\": true\n}"
+      },
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    },
+    {
+      "_id": "req_actualizar_funcionario",
+      "_type": "request",
+      "parentId": "fld_funcionarios",
+      "name": "PUT Actualizar funcionario",
+      "description": "Actualiza los datos de un funcionario existente.\n\n**Autenticación:** Requiere JWT\n**Método HTTP:** PUT\n**URL Parameter:** id (Long) - Identificador del funcionario a actualizar\n**HTTP Status:** 200 OK | 404 Not Found\n\n**Campos actualizables:**\n- primerNombre\n- segundoNombre\n- primerApellido\n- segundoApellido\n- correoInstitucional\n- correoPersonal\n- numeroCelular\n- documento\n- tipoDocumento\n- password (será encriptado automáticamente si se proporciona)\n\n**Nota:** Solo se actualizan los campos enviados no-null\n\n**Respuesta esperada:**\nObjeto Funcionario actualizado o 404 si no existe",
+      "method": "PUT",
+      "url": "{{ base_url }}/api/funcionarios/1",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        },
+        {
+          "name": "Accept",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "params": [],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"primerNombre\": \"Juan Carlos\",\n  \"segundoNombre\": \"Miguel\",\n  \"primerApellido\": \"Rodríguez\",\n  \"segundoApellido\": \"López\",\n  \"correoInstitucional\": \"juancarlos.rodriguez@institucion.edu.co\",\n  \"correoPersonal\": \"juancarlos@gmail.com\",\n  \"numeroCelular\": \"+57 312 9876543\",\n  \"documento\": \"1234567890\",\n  \"tipoDocumento\": \"CC\",\n  \"password\": \"newpassword456\"\n}"
+      },
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    },
+    {
+      "_id": "req_eliminar_funcionario",
+      "_type": "request",
+      "parentId": "fld_funcionarios",
+      "name": "DELETE Eliminar funcionario",
+      "description": "Elimina un funcionario del sistema.\n\n**Autenticación:** Requiere JWT\n**Método HTTP:** DELETE\n**URL Parameter:** id (Long) - Identificador del funcionario a eliminar\n**HTTP Status:** 204 No Content | 500 Internal Server Error (si no existe)\n\n**Parámetros:**\n- id: 1 (Long)\n\n**Respuesta esperada:**\n204 No Content (sin cuerpo) si se elimina correctamente\nError 500 si el funcionario no existe",
+      "method": "DELETE",
+      "url": "{{ base_url }}/api/funcionarios/1",
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "headers": [],
+      "params": [],
+      "body": null,
+      "tests": null,
+      "preRequestScript": null,
+      "afterResponseScript": null,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "settingFollowRedirectsHistory": []
+    }
+  ]
+}
+

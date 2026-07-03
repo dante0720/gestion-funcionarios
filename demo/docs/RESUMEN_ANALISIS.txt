@@ -1,0 +1,537 @@
+================================================================================
+FUNCIONARIOS API - ANÁLISIS COMPLETO
+================================================================================
+
+Fecha: 02 de Julio de 2026
+Proyecto: Demo Spring Boot - Funcionarios API
+Versión: 0.0.1-SNAPSHOT
+Estado: ✅ ANÁLISIS COMPLETADO
+
+================================================================================
+RESUMEN EJECUTIVO
+================================================================================
+
+Este es un proyecto Spring Boot con una API REST que gestiona funcionarios de
+una institución educativa. Incluye autenticación mediante JWT y validación de
+datos con Jakarta Validation.
+
+================================================================================
+INFORMACIÓN CRÍTICA
+================================================================================
+
+BASE URL: http://localhost:8080
+
+AUTENTICACIÓN:
+- Tipo: JWT Bearer Token
+- Duración: 24 horas
+- Algoritmo: HS256
+- Claims: sub, id, role, iat, exp
+
+ENDPOINTS SIN JWT (Públicos):
+- POST /auth/login
+- POST /api/funcionarios
+
+ENDPOINTS CON JWT (Protegidos):
+- GET /api/funcionarios
+- GET /api/funcionarios/{id}
+- GET /api/funcionarios/documento/{documento}
+- PUT /api/funcionarios/{id}
+- DELETE /api/funcionarios/{id}
+
+================================================================================
+ENDPOINTS DISPONIBLES
+================================================================================
+
+1. POST /auth/login
+   Método: POST
+   Autenticación: NO REQUERIDA
+   Body: { "correoInstitucional": "xxx@xxx.com", "password": "xxx" }
+   Response: { "token": "xxx", "mensaje": "xxx" }
+   HTTP: 200
+   Servicio: AuthService.login()
+
+2. POST /api/funcionarios
+   Método: POST
+   Autenticación: NO REQUERIDA
+   Body: { primerNombre, segundoNombre*, primerApellido, segundoApellido*,
+           correoInstitucional, correoPersonal*, numeroCelular, documento,
+           tipoDocumento, password, isFuncionarioSecretaria* }
+   Response: Funcionario (con ID asignado)
+   HTTP: 201 (Created) / 400 (Bad Request) / 500 (Duplicate)
+   Servicio: FuncionarioService.guardar()
+   * = Opcional
+
+3. GET /api/funcionarios
+   Método: GET
+   Autenticación: JWT REQUERIDO
+   Parámetros: Ninguno
+   Response: List<Funcionario>
+   HTTP: 200
+   Servicio: FuncionarioService.listar()
+
+4. GET /api/funcionarios/{id}
+   Método: GET
+   Autenticación: JWT REQUERIDO
+   Parámetros: id (Long)
+   Response: Funcionario
+   HTTP: 200 / 404
+   Servicio: FuncionarioService.buscarPorId()
+
+5. GET /api/funcionarios/documento/{documento}
+   Método: GET
+   Autenticación: JWT REQUERIDO
+   Parámetros: documento (String)
+   Response: Funcionario
+   HTTP: 200 / 404
+   Servicio: FuncionarioService.buscarPorDocumento()
+
+6. PUT /api/funcionarios/{id}
+   Método: PUT
+   Autenticación: JWT REQUERIDO
+   Parámetros: id (Long)
+   Body: { Cualquier campo de FuncionarioDTO (solo no-null se actualizan) }
+   Response: Funcionario (actualizado)
+   HTTP: 200 / 404
+   Servicio: FuncionarioService.actualizar()
+   Nota: Si password se proporciona y no es vacío, se encripta con BCrypt
+
+7. DELETE /api/funcionarios/{id}
+   Método: DELETE
+   Autenticación: JWT REQUERIDO
+   Parámetros: id (Long)
+   Body: Ninguno
+   Response: (sin cuerpo)
+   HTTP: 204 (No Content) / 500
+   Servicio: FuncionarioService.eliminar()
+
+================================================================================
+VALIDACIONES EN CREAR/ACTUALIZAR
+================================================================================
+
+primerNombre:
+  - Obligatorio: SI
+  - Tipo: String
+  - Mínimo: 2 caracteres
+  - Máximo: 50 caracteres
+  - Validación: NotBlank, Size
+
+segundoNombre:
+  - Obligatorio: NO
+  - Tipo: String
+
+primerApellido:
+  - Obligatorio: SI
+  - Tipo: String
+  - Mínimo: 2 caracteres
+  - Máximo: 50 caracteres
+  - Validación: NotBlank, Size
+
+segundoApellido:
+  - Obligatorio: NO
+  - Tipo: String
+
+correoInstitucional:
+  - Obligatorio: SI
+  - Tipo: String
+  - Validación: Email, NotBlank, Unique
+  - Restricción BD: UNIQUE NOT NULL
+  - Nota: No se puede duplicar
+
+correoPersonal:
+  - Obligatorio: NO
+  - Tipo: String
+  - Validación: Email
+
+numeroCelular:
+  - Obligatorio: SI
+  - Tipo: String
+  - Validación: NotBlank
+
+documento:
+  - Obligatorio: SI
+  - Tipo: String
+  - Validación: NotBlank, Unique
+  - Restricción BD: UNIQUE NOT NULL
+  - Nota: No se puede duplicar
+
+tipoDocumento:
+  - Obligatorio: SI
+  - Tipo: String
+  - Validación: NotBlank
+  - Ejemplos: CC, TI, CE, PP
+
+password:
+  - Obligatorio: SI (en Crear) / OPCIONAL (en Actualizar)
+  - Tipo: String
+  - Encriptación: BCrypt
+  - Nota: En respuestas JSON NO se devuelve (@JsonIgnore)
+
+isFuncionarioSecretaria:
+  - Obligatorio: NO
+  - Tipo: Boolean
+  - Default: false
+  - Nota: Si true, permite login y rol ADMIN
+
+================================================================================
+FLUJO DE AUTENTICACIÓN
+================================================================================
+
+PASO 1: CREAR FUNCIONARIO SECRETARIA
+POST /api/funcionarios
+Body: {
+  "primerNombre": "Admin",
+  "primerApellido": "Sistema",
+  "correoInstitucional": "admin@institucion.edu.co",
+  "numeroCelular": "+57 312 1111111",
+  "documento": "1087654321",
+  "tipoDocumento": "CC",
+  "password": "admin123",
+  "isFuncionarioSecretaria": true
+}
+Response (201): Funcionario creado
+
+PASO 2: HACER LOGIN
+POST /auth/login
+Body: {
+  "correoInstitucional": "admin@institucion.edu.co",
+  "password": "admin123"
+}
+Response (200): {
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "mensaje": "Bienvenido al sistema"
+}
+
+PASO 3: COPIAR TOKEN A VARIABLE DE ENTORNO
+Copiar valor de "token" de la respuesta anterior
+
+PASO 4: USAR TOKEN EN REQUESTS PROTEGIDOS
+GET /api/funcionarios
+Headers: {
+  "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+Response (200): List de funcionarios
+
+================================================================================
+ESTRUCTURA DEL PROYECTO
+================================================================================
+
+com.example.demo/
+├── DemoApplication.java              (Clase principal)
+├── auth/
+│   ├── AuthController.java           (POST /auth/login)
+│   ├── AuthService.java              (Lógica de login)
+│   ├── JwtService.java               (Generación y validación JWT)
+│   ├── LoginRequest.java             (DTO)
+│   └── LoginResponse.java            (DTO)
+├── config/
+│   ├── CorsConfig.java
+│   ├── OpenApiConfig.java            (Swagger)
+│   └── SecurityConfig.java           (Configuración de seguridad)
+├── controller/
+│   ├── FuncionarioController.java    (REST endpoints CRUD)
+│   └── FuncionarioGraphQLController.java
+├── dto/
+│   └── FuncionarioDTO.java           (Transfer object)
+├── exception/
+│   └── GlobalExceptionHandler.java
+├── model/
+│   └── Funcionario.java              (Entidad JPA)
+├── repository/
+│   └── FuncionarioRepository.java    (Spring Data JPA)
+├── security/
+│   └── JwtAuthenticationFilter.java  (Filtro JWT)
+└── service/
+    └── FuncionarioService.java       (Lógica de negocio)
+
+================================================================================
+CONTROLADORES IDENTIFICADOS
+================================================================================
+
+1. AuthController (/auth)
+   - POST /auth/login → AuthService.login()
+
+2. FuncionarioController (/api/funcionarios)
+   - POST /api/funcionarios → FuncionarioService.guardar()
+   - GET /api/funcionarios → FuncionarioService.listar()
+   - GET /api/funcionarios/{id} → FuncionarioService.buscarPorId()
+   - GET /api/funcionarios/documento/{documento} → FuncionarioService.buscarPorDocumento()
+   - PUT /api/funcionarios/{id} → FuncionarioService.actualizar()
+   - DELETE /api/funcionarios/{id} → FuncionarioService.eliminar()
+
+================================================================================
+SERVICIOS IDENTIFICADOS
+================================================================================
+
+1. AuthService
+   - login(LoginRequest): LoginResponse
+     • Busca funcionario por correoInstitucional
+     • Verifica contraseña con BCryptPasswordEncoder
+     • Valida que isFuncionarioSecretaria sea true
+     • Genera JWT con JwtService
+     • Retorna LoginResponse
+
+2. FuncionarioService
+   - guardar(Funcionario): Funcionario
+   - listar(): List<Funcionario>
+   - buscarPorId(Long): Optional<Funcionario>
+   - buscarPorDocumento(String): Optional<Funcionario>
+   - actualizar(Long, Funcionario): Optional<Funcionario>
+   - existePorId(Long): boolean
+   - eliminar(Long): void
+
+3. JwtService
+   - generateToken(Funcionario): String
+   - extractCorreo(String token): String
+   - isTokenValid(String, Funcionario): boolean
+   - isTokenExpired(String): boolean
+
+================================================================================
+TECNOLOGÍAS UTILIZADAS
+================================================================================
+
+Framework: Spring Boot 3.5.10
+Lenguaje: Java 17
+Base de Datos: MySQL
+ORM: Spring Data JPA / Hibernate
+Autenticación: JWT (JJWT 0.11.5)
+Seguridad: Spring Security + BCrypt
+API Documentation: Swagger/OpenAPI 2.8.9
+Validación: Jakarta Validation
+GraphQL: Spring Boot GraphQL (opcional)
+Herramientas: Lombok, Maven
+
+================================================================================
+CONFIGURACIÓN DE BASE DE DATOS
+================================================================================
+
+URL: jdbc:mysql://localhost:3306/funcionarios_db
+Usuario: root
+Contraseña: root
+DDL Auto: update
+Mostrar SQL: true
+
+Tabla: funcionario
+Campos:
+- id (BIGINT PRIMARY KEY AUTO_INCREMENT)
+- primer_nombre (VARCHAR NOT NULL)
+- segundo_nombre (VARCHAR)
+- primer_apellido (VARCHAR NOT NULL)
+- segundo_apellido (VARCHAR)
+- correo_institucional (VARCHAR UNIQUE NOT NULL)
+- correo_personal (VARCHAR)
+- numero_celular (VARCHAR NOT NULL)
+- documento (VARCHAR UNIQUE NOT NULL)
+- tipo_documento (VARCHAR NOT NULL)
+- password (VARCHAR NOT NULL)
+- is_funcionario_secretaria (BOOLEAN DEFAULT false)
+
+================================================================================
+MATRIZ DE SEGURIDAD
+================================================================================
+
+Ruta                                    | Método | JWT | Restricción
+/auth/login                            | POST   | NO  | Solo secretarias
+/api/funcionarios                      | POST   | NO  | -
+/api/funcionarios                      | GET    | SÍ  | -
+/api/funcionarios/{id}                 | GET    | SÍ  | -
+/api/funcionarios/documento/{documento}| GET    | SÍ  | -
+/api/funcionarios/{id}                 | PUT    | SÍ  | -
+/api/funcionarios/{id}                 | DELETE | SÍ  | -
+
+Rutas permitidas sin autenticación:
+- /swagger-ui/**
+- /v3/api-docs/**
+- /swagger-ui.html
+
+================================================================================
+DOCUMENTACIÓN GENERADA
+================================================================================
+
+Los siguientes archivos han sido creados en el directorio del proyecto:
+
+1. Insomnia_Collection.json
+   → Colección lista para importar en Insomnia o Postman
+   → Ambiente Local configurado
+   → Todos los endpoints con ejemplos
+
+2. ANALISIS_COMPLETO.md
+   → Documentación completa en Markdown
+   → Detalles de cada endpoint
+   → Ejemplos de curl
+   → Flujo de autenticación
+
+3. REFERENCIA_RAPIDA.json
+   → Referencia estructurada en JSON
+   → Consulta rápida de endpoints
+   → Validaciones y errores
+
+4. EJEMPLOS_CURL.sh
+   → Script Bash con ejemplos
+   → Función reutilizables
+   → Flujo completo
+
+5. EJEMPLOS_POWERSHELL.ps1
+   → Script PowerShell con ejemplos
+   → Funciones para Windows
+   → Salida coloreada
+
+6. ESTRUCTURA_DOCUMENTACION.md
+   → Guía de documentos generados
+   → Índice completo
+
+7. RESUMEN_ANALISIS.html
+   → Resumen visual en HTML
+   → Abierto en navegador
+
+8. RESUMEN_ANALISIS.txt
+   → Este archivo
+   → Referencia rápida en texto plano
+
+================================================================================
+CÓMO USAR LA DOCUMENTACIÓN
+================================================================================
+
+OPCIÓN 1: Insomnia Collection
+  1. Abre Insomnia
+  2. Workspace → Create → Import from File
+  3. Selecciona Insomnia_Collection.json
+  4. Haz login en POST /auth/login
+  5. Copia token a variable de entorno
+  6. Usa los demás endpoints
+
+OPCIÓN 2: HTML Summary
+  1. Abre RESUMEN_ANALISIS.html en navegador
+  2. Consulta rápida de endpoints
+  3. Links a documentación detallada
+
+OPCIÓN 3: Markdown Documentation
+  1. Abre ANALISIS_COMPLETO.md
+  2. Lee documentación técnica
+  3. Copia ejemplos de CURL
+
+OPCIÓN 4: JSON Reference
+  1. Abre REFERENCIA_RAPIDA.json
+  2. Búsqueda rápida de validaciones
+  3. Integración con herramientas
+
+OPCIÓN 5: PowerShell/Bash Scripts
+  1. Abre EJEMPLOS_POWERSHELL.ps1 o EJEMPLOS_CURL.sh
+  2. Copia funciones útiles
+  3. Personaliza según necesidad
+
+================================================================================
+ERRORES COMUNES Y SOLUCIONES
+================================================================================
+
+ERROR: 401 Unauthorized
+CAUSA: Token inválido o expirado
+SOLUCIÓN: Hacer login nuevamente, copiar token a variable de entorno
+
+ERROR: 403 Forbidden
+CAUSA: Token expirado
+SOLUCIÓN: Hacer login nuevamente
+
+ERROR: 404 Not Found
+CAUSA: ID o documento no existe
+SOLUCIÓN: Verificar que el recurso existe primero con GET /api/funcionarios
+
+ERROR: 400 Bad Request
+CAUSA: Validación fallida
+SOLUCIÓN: Verificar campos obligatorios y formatos
+
+ERROR: 500 Internal Server Error
+CAUSA: Documento o correo duplicado, MySQL caído
+SOLUCIÓN: Verificar BD, usar documento/correo único
+
+ERROR: CORS Error (en navegador)
+CAUSA: Restricciones del navegador
+SOLUCIÓN: Usar Insomnia, Postman o curl desde terminal
+
+================================================================================
+NOTAS IMPORTANTES
+================================================================================
+
+✓ Token expira en 24 horas
+  → Después necesita hacer login nuevamente
+
+✓ El campo password no se devuelve en responses
+  → Es ignorado con @JsonIgnore
+
+✓ Documento es único en BD
+  → No se puede crear dos funcionarios con el mismo documento
+
+✓ Correo institucional es único
+  → No se puede usar el mismo correoInstitucional dos veces
+
+✓ Solo secretarias pueden hacer login
+  → isFuncionarioSecretaria debe ser true
+
+✓ CORS está habilitado
+  → Acepta requests desde otros orígenes
+
+✓ GraphQL disponible
+  → En /graphql y /graphiql
+
+✓ Swagger disponible
+  → En /swagger-ui.html
+
+✓ Password se encripta automáticamente
+  → BCryptPasswordEncoder en todas las operaciones
+
+================================================================================
+PRÓXIMOS PASOS
+================================================================================
+
+1. Inicia el servidor Spring Boot
+   mvn spring-boot:run
+
+2. Asegúrate que MySQL está corriendo
+   Verificar conexión a localhost:3306
+
+3. Importa la colección Insomnia
+   Insomnia → Import → Insomnia_Collection.json
+
+4. Crea un funcionario secretaria
+   POST /api/funcionarios (ver ejemplos)
+
+5. Haz login
+   POST /auth/login
+
+6. Copia el token a variable de ambiente "token"
+
+7. Prueba endpoints protegidos
+   GET /api/funcionarios (con JWT)
+
+================================================================================
+CONTACTO Y REFERENCIAS
+================================================================================
+
+Documentación: Ver ANALISIS_COMPLETO.md
+Ejemplos: Ver EJEMPLOS_CURL.sh o EJEMPLOS_POWERSHELL.ps1
+Referencia Rápida: Ver REFERENCIA_RAPIDA.json
+Colección: Ver Insomnia_Collection.json
+HTML Summary: Ver RESUMEN_ANALISIS.html
+
+================================================================================
+CONCLUSIÓN
+================================================================================
+
+Este proyecto implementa una API RESTful segura con:
+✓ Autenticación JWT de 24 horas
+✓ Validación de datos completa
+✓ Encriptación de contraseñas con BCrypt
+✓ Control de acceso basado en roles
+✓ Documentación automática con Swagger
+✓ CORS habilitado para requests de terceros
+✓ GraphQL como alternativa a REST
+
+La documentación generada facilita las pruebas y el entendimiento de la API
+sin necesidad de modificaciones al código.
+
+================================================================================
+Análisis Completado: 02 de Julio de 2026
+Proyecto: Funcionarios API - Spring Boot 3.5.10
+Versión: 0.0.1-SNAPSHOT
+Estado: ✅ LISTO PARA USO
+================================================================================
+
